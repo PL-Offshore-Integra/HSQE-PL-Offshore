@@ -1007,7 +1007,8 @@ function renderScoreCard(){
   const accAll = filteredRecords(true).filter(r => r.tipo==='ACC' && r.incluir_kpi);
   const ncAll  = filteredRecords(true).filter(r => r.tipo==='NC');
   const capAll = filteredRecords(true).filter(r => r.tipo==='CAP');
-  const aciAll = filteredRecords(true).filter(r => r.tipo==='AI' || r.tipo==='CI');
+  // Reportes proactivos: mismos tipos que el grupo "Reportes Proactivos" del menú lateral.
+  const proactivosAll = filteredRecords(true).filter(r => NAV_ORDER_PROACTIVOS.includes(r.tipo));
   ensureSitiosTipo();
   const capCount = (tipoCap, ini, fin) => (fin < ini) ? 0 : capAll.filter(r =>
     r.fecha>=ini && r.fecha<=fin && (r.cap_tipo||'') === tipoCap && sitioEsBuque(r.instalacion)
@@ -1028,7 +1029,7 @@ function renderScoreCard(){
     orig.includes(r.clasificacion_origen) &&
     r.tipo_auditoria===aud && r.ambito_auditoria===amb
   ).length;
-  const aciCount = (ini, fin) => (fin < ini) ? 0 : aciAll.filter(r => r.fecha>=ini && r.fecha<=fin).length;
+  const proactivosCount = (ini, fin) => (fin < ini) ? 0 : proactivosAll.filter(r => r.fecha>=ini && r.fecha<=fin).length;
 
   const rows = [
     { key:'trcf',        kpi:'Accidentes personales TRCF',         kind:'rate',  fn:(i,f)=>rate(['LTI','MTI','RWC'],i,f) },
@@ -1038,7 +1039,8 @@ function renderScoreCard(){
     { key:'nnc_buq_ext', kpi:'NNC Buques en Aud. Externas ISM',    kind:'count', fn:(i,f)=>ncCount(['ISM'],'Externa','Buques',i,f) },
     { key:'nnc_buq_int', kpi:'NNC Buques en Aud. Internas ISM',    kind:'count', fn:(i,f)=>ncCount(['ISM'],'Interna','Buques',i,f) },
     { key:'cap_hsqe_buq', kpi:'Capacitaciones HSQE en buques',     kind:'count', dir:'max', fn:(i,f)=>capCount('HSQE',i,f) },
-    { key:'aci',         kpi:'Actos y Condiciones Inseguras',      kind:'count', dir:'max', fn:(i,f)=>aciCount(i,f) },
+    // La key sigue siendo 'aci' para conservar los targets ya guardados por año en hsqe_config.
+    { key:'aci',         kpi:'Reportes proactivos',                kind:'count', dir:'max', fn:(i,f)=>proactivosCount(i,f) },
   ];
 
   const fmt = v => v===null ? 's/d' : (Number.isInteger(v) ? String(v) : v.toFixed(2));
